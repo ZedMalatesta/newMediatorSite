@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/app/hooks/useCart";
-import { submitForm, FormNotConfiguredError } from "@lib/submitForm";
+import FormGuard from "@ui/FormGuard";
+import { describeFailure, submitForm } from "@lib/submitForm";
 import { validateContactFields } from "@lib/validateForm";
 import { site } from "@lib/site";
 
@@ -28,6 +30,10 @@ export default function Checkout() {
 
   const paymentEndpoint = process.env.NEXT_PUBLIC_PAYMENT_ENDPOINT;
 
+  // Sending the order empties the cart; the confirmation has to outlive it.
+  if (state === "done") {
+    return <p role="status" className="mt-12 text-green-700">{message}</p>;
+  }
   if (lines.length === 0) return null;
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -38,6 +44,7 @@ export default function Checkout() {
     ) as Record<string, string>;
 
     const found = validateContactFields(data);
+    if (data.consent !== "yes") found.consent = "Подтвердите согласие на обработку данных";
     setErrors(found);
     if (Object.keys(found).length) {
       setState("error");
@@ -49,6 +56,8 @@ export default function Checkout() {
     try {
       await submitForm("registration", {
         ...data,
+        form: "Заказ из корзины",
+        page: window.location.pathname,
         order: lines.map((l) => `${l.title} × ${l.qty}`).join("; "),
         orderTotalByn: hasUnpriced ? `${total}+ (неполный)` : String(total),
       });
@@ -57,11 +66,7 @@ export default function Checkout() {
       clear();
     } catch (err) {
       setState("error");
-      setMessage(
-        err instanceof FormNotConfiguredError
-          ? "Оформление пока не подключено. Напишите нам в Telegram или на почту."
-          : "Не удалось отправить заявку. Попробуйте ещё раз.",
-      );
+      setMessage(describeFailure(err));
     }
   };
 
@@ -108,6 +113,22 @@ export default function Checkout() {
         </div>
         {errors.contact && <p className="text-red-600 text-xs">{errors.contact}</p>}
 
+        <div>
+          <label className="flex items-start gap-2.5 text-xs cursor-pointer text-slate-500">
+            <input type="checkbox" name="consent" value="yes" aria-invalid={Boolean(errors.consent)}
+              className="accent-accent-500 w-4 h-4 mt-0.5 flex-shrink-0" />
+            <span>
+              Я соглашаюсь с{" "}
+              <Link href="/politicaobrabotkidannyh" className="text-accent-600 hover:underline">
+                политикой обработки персональных данных
+              </Link>
+            </span>
+          </label>
+          {errors.consent && <p className="text-red-600 text-xs mt-1">{errors.consent}</p>}
+        </div>
+
+        <FormGuard theme="light" isSent={state === "error"} />
+
         <button type="submit" disabled={state === "busy"}
           className="w-full bg-accent-500 text-white py-3 rounded-lg font-semibold hover:bg-accent-400 transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
           {state === "busy" ? "Отправляем…" : "Отправить заявку"}
@@ -115,7 +136,7 @@ export default function Checkout() {
 
         {message && (
           <p role="status" aria-live="polite"
-            className={`text-sm ${state === "done" ? "text-green-700" : "text-red-600"}`}>
+            className="text-sm text-red-600">
             {message}
           </p>
         )}

@@ -61,15 +61,16 @@ section 3): site, API, bot check and DNS in one account.
 
 ### 3.1 Code
 
-- [ ] The staging copy is kept out of search engines (L1).
-- [ ] Yandex.Metrika is on the site, loaded only on the real domain (L4).
-- [ ] A Russian 404 page.
-- [ ] The site rebuilds daily, so event status stays current (backend
+- [x] The staging copy is kept out of search engines (L1).
+- [x] Yandex.Metrika is on the site, loaded only on the real domain (L4).
+- [x] A Russian 404 page.
+- [x] The site rebuilds daily, so event status stays current (backend
       specification, section 5).
-- [ ] No `create-next-app` leftovers in `public/` or the README.
+- [x] No `create-next-app` leftovers in `public/` or the README.
 
 ### 3.2 Backend
 
+- [x] The forms API is written and tested ([worker/](../worker/README.md)).
 - [ ] The forms API is live and every form kind has been tested end to end
       against the staging copy (L2).
 - [ ] The privacy policy (`/politicaobrabotkidannyh`) names where form data

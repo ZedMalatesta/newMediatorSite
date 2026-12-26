@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { submitForm, FormNotConfiguredError, type FormKind } from "@lib/submitForm";
+import { describeFailure, submitForm, type FormKind } from "@lib/submitForm";
 import { validateContactFields, validateFields, type FieldErrors } from "@lib/validateForm";
 import type { LiveFormField } from "@lib/pageForms";
 
@@ -56,11 +56,7 @@ export function useFormSubmit(kind: FormKind, { fields, context, onSuccess }: Op
         onSuccess?.();
       } catch (err) {
         setState("error");
-        setMessage(
-          err instanceof FormNotConfiguredError
-            ? "Форма пока не подключена. Напишите нам, пожалуйста, в Telegram или на почту."
-            : "Не удалось отправить заявку. Попробуйте ещё раз или свяжитесь с нами напрямую.",
-        );
+        setMessage(describeFailure(err));
       }
     },
     [kind, fields, context, onSuccess],

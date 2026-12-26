@@ -6,8 +6,9 @@ server has to keep.
 The site is a static export (`output: "export"`) on GitHub Pages. Everything
 that needs a server was built as a *seam*: the UI is complete and the
 destination is an environment variable ([docs/INTEGRATION.md](../docs/INTEGRATION.md)).
-This document decides what goes behind each seam. Until it is built, the site
-loses registrations: every form on it posts nowhere.
+This document decides what goes behind each seam. Phase 1, the forms, is built
+in [worker/](../worker/README.md) but not deployed: until it is, every form on
+the site posts nowhere.
 
 The static site stays where it is. The backend is one small API next to it, not
 a move to a server-rendered site.
@@ -30,7 +31,7 @@ a move to a server-rendered site.
 
 | Seam | Variable | Client code | State |
 |------|----------|-------------|-------|
-| Forms: registrations, popups, footer lead form, newsletter, cart order request | `NEXT_PUBLIC_FORM_ENDPOINT` | [submitForm.ts](../app/lib/submitForm.ts), [useFormSubmit.ts](../app/hooks/useFormSubmit.ts) | Not set. Forms say they are not connected and point to Telegram/e-mail. |
+| Forms: registrations, popups, footer lead form, newsletter, cart order request | `NEXT_PUBLIC_FORM_ENDPOINT` | [submitForm.ts](../app/lib/submitForm.ts), [useFormSubmit.ts](../app/hooks/useFormSubmit.ts) | API built ([worker/](../worker/README.md)), not deployed; variable not set. Forms say they are not connected and point to Telegram/e-mail. |
 | Login and registration | `NEXT_PUBLIC_AUTH_ENDPOINT` | [auth.ts](../app/lib/auth.ts) | Not set. `/account` shows a notice. |
 | Payment hand-off | `NEXT_PUBLIC_PAYMENT_ENDPOINT` | cart | Not set. Checkout collects an order request; the office invoices. |
 | Event status (upcoming / open / past) | — | [lifecycle.ts](../app/lib/lifecycle.ts) | Computed at **build** time, so it is only as fresh as the last deploy. |
@@ -65,6 +66,10 @@ The API sends CORS headers for the site's origins only:
 `https://zedmalatesta.github.io` now, and the custom domain once there is one.
 
 ## 4. Phase 1: forms (urgent)
+
+**Built** in [worker/](../worker/README.md), except the mailing service in 4.2
+step 5, which waits for D3: until then newsletter sign-ups go to the office.
+Deploying it needs D1 and D2 and the owner's accounts.
 
 ### 4.1 Contract
 
@@ -196,7 +201,7 @@ before.
 | # | Item | Server? | Size | Unblocks |
 |---|------|---------|------|----------|
 | 1 | Daily rebuild (section 5) | No | Minutes | Correct event status |
-| 2 | Forms API (section 4) | Yes | 1–2 days | Registrations, leads, newsletter |
+| 2 | Forms API (section 4): built, to be deployed | Yes | Accounts and settings only | Registrations, leads, newsletter |
 | 3 | Price data as one source (section 6) | No | Depends on unresolved prices | Payments |
 | 4 | Payments (section 6) | Yes | 3–5 days, plus the provider contract | Online payment |
 | 5 | Accounts (section 7) | Yes | Only if needed | Paid materials |

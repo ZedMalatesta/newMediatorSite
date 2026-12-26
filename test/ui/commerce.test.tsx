@@ -92,6 +92,7 @@ describe("checkout", () => {
     await user.click(screen.getByRole("button", { name: "Отправить заявку" }));
     expect(screen.getByText("Проверьте адрес электронной почты")).toBeInTheDocument();
     expect(screen.getByText("Проверьте номер телефона")).toBeInTheDocument();
+    expect(screen.getByText("Подтвердите согласие на обработку данных")).toBeInTheDocument();
   });
 
   it("sends the order with its total and empties the cart", async () => {
@@ -104,10 +105,12 @@ describe("checkout", () => {
     expect(screen.queryByText(/Онлайн-оплата/)).not.toBeInTheDocument();
     await user.type(screen.getByLabelText("Имя"), "Анна");
     await user.type(screen.getByLabelText("Email"), "a@b.by");
+    await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Отправить заявку" }));
     const body = JSON.parse(String(fetch.mock.calls[0][1]?.body));
-    expect(body.data).toMatchObject({ order: "Конфликтология × 2", orderTotalByn: "200" });
+    expect(body.data).toMatchObject({ order: "Конфликтология × 2", orderTotalByn: "200", consent: "yes" });
     expect(cart()).toEqual([]);
+    expect(screen.getByRole("status")).toHaveTextContent("Заявка отправлена.");
   });
 
   it("marks a partial total and reports a failure or a missing transport", async () => {
@@ -116,8 +119,9 @@ describe("checkout", () => {
     const { unmount } = render(<Checkout />);
     await user.type(screen.getByLabelText("Имя"), "Анна");
     await user.type(screen.getByLabelText("Телефон"), "+375291234567");
+    await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Отправить заявку" }));
-    expect(await screen.findByText(/Оформление пока не подключено/)).toBeInTheDocument();
+    expect(await screen.findByText(/Форма пока не подключена/)).toBeInTheDocument();
     unmount();
 
     vi.stubEnv("NEXT_PUBLIC_FORM_ENDPOINT", "https://forms.example");
@@ -125,8 +129,9 @@ describe("checkout", () => {
     render(<Checkout />);
     await user.type(screen.getByLabelText("Имя"), "Анна");
     await user.type(screen.getByLabelText("Телефон"), "+375291234567");
+    await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Отправить заявку" }));
-    expect(await screen.findByText("Не удалось отправить заявку. Попробуйте ещё раз.")).toBeInTheDocument();
+    expect(await screen.findByText(/Не удалось отправить заявку/)).toBeInTheDocument();
     expect(JSON.parse(String(fetch.mock.calls[0][1]?.body)).data.orderTotalByn).toBe("200+ (неполный)");
   });
 });

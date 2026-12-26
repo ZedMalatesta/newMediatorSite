@@ -2,9 +2,10 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
 /**
- * Unit and component tests for the site (app/), run in jsdom.
+ * Unit and component tests for the site (app/) and its forms API (worker/), run
+ * in jsdom.
  *
- * Coverage counts the code that ships: everything under app/ except the files
+ * Coverage counts the code that ships: everything under app/ and worker/ except the files
  * scripts/sync-live.ts and scripts/build-search-index.ts generate, which are
  * data, not logic - importing them would "cover" them.
  */
@@ -18,7 +19,7 @@ export default defineConfig({
     restoreMocks: true,
     coverage: {
       provider: "v8",
-      include: ["app/**/*.{ts,tsx}"],
+      include: ["app/**/*.{ts,tsx}", "worker/src/**/*.ts"],
       exclude: [
         "app/lib/pageBlocks.ts",
         "app/lib/pageForms.ts",

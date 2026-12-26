@@ -30,6 +30,7 @@ pnpm build:search        # regenerate the search index
 | [specifications/backend-specification.md](specifications/backend-specification.md) | Forms, payments and accounts: what the server side needs, in build order |
 | [specifications/launch-specification.md](specifications/launch-specification.md) | Moving from staging to the site's own domain |
 | [specifications/agent-skills-specification.md](specifications/agent-skills-specification.md) | Working on this project with Claude Code's agent skills |
+| [worker/README.md](worker/README.md) | The forms API: setting it up and looking after it |
 | [docs/INTEGRATION.md](docs/INTEGRATION.md) | The environment variables that connect forms, sign-in and payment |
 | [docs/CONTENT-PARITY.md](docs/CONTENT-PARITY.md) | Content parity with the live site |
 

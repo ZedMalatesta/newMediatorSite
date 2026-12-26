@@ -6,16 +6,21 @@ complete and the destination is configuration. Each seam is inert until its
 environment variable is set, and says so to the visitor rather than pretending
 to work.
 
-Set these in the deploy workflow (`.github/workflows/deploy.yml`) under the
-build step's `env:`.
+Forms and the bot check are read from the repository's Actions variables, so
+they are switched on without a code change. Add the others to the deploy
+workflow (`.github/workflows/deploy.yml`) under the build step's `env:`.
 
 | Variable | Enables | Until it is set |
 |---|---|---|
 | `NEXT_PUBLIC_FORM_ENDPOINT` | Every form: registrations, popups, the footer lead form, the newsletter sign-up and the cart's order request | Forms say they are not connected and point to Telegram/email |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | The bot check on every form, which the forms API requires | Forms send no token |
 | `NEXT_PUBLIC_AUTH_ENDPOINT` | Login and registration | `/account` shows a notice and the submit button is disabled |
 | `NEXT_PUBLIC_PAYMENT_ENDPOINT` | Hand-off to a payment provider | Checkout collects an order request instead; the office invoices |
 
 ## Forms and orders
+
+The API that receives these is in [`worker/`](../worker/README.md), with the
+steps to deploy it.
 
 `POST` receives JSON:
 
@@ -24,7 +29,8 @@ build step's `env:`.
   "data": { "name": "…", "email": "…", "phone": "…", "comment": "…",
             "consent": "yes", "form": "what the form was for",
             "page": "/path/it/was/sent/from", "order": "…" },
-  "submittedAt": "ISO-8601" }
+  "submittedAt": "ISO-8601",
+  "turnstileToken": "…" }
 ```
 
 `data` carries whatever the form asked. Besides the keys above, a page's own
@@ -33,8 +39,8 @@ form adds its extra questions under their label («Город», «Выбери�
 arrive comma-separated. `kind` tells the three flows apart: route `newsletter`
 to the mailing list, the rest to the inbox.
 
-Any endpoint that accepts a JSON POST works — a serverless function, a form
-service, or an automation webhook.
+`data` also carries `leave_empty`, a field hidden from people: a request that
+fills it in came from a bot.
 
 ## Accounts
 
