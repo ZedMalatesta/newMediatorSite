@@ -51,3 +51,7 @@ next-env.d.ts
 
 # resized image variants, made before every build (scripts/optimize-images.ts)
 /public/optimized/
+
+# the forms API (worker/) when run locally
+.wrangler/
+.dev.vars

@@ -59,6 +59,10 @@ jobs:
       - run: pnpm run build
         env:
           BASE_PATH: /newMediatorSite
+          # Settings → Secrets and variables → Actions → Variables. Until both
+          # are set the forms say they are not connected (worker/README.md).
+          NEXT_PUBLIC_FORM_ENDPOINT: ${{ vars.NEXT_PUBLIC_FORM_ENDPOINT }}
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
 
       # A link without the base path, or to a page that was not exported, 404s
       # only once deployed - neither the build nor lint can see it. Fail here.

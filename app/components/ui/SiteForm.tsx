@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId } from "react";
 import { useFormSubmit } from "@/app/hooks/useFormSubmit";
+import FormGuard from "@ui/FormGuard";
 import type { FormKind } from "@lib/submitForm";
 import type { LiveFormField } from "@lib/pageForms";
 
@@ -157,6 +158,8 @@ export default function SiteForm({
         </label>
         {errors.consent && <p className={`text-xs mt-1 ${s.error}`}>{errors.consent}</p>}
       </div>
+
+      <FormGuard theme={theme} isSent={state === "success" || state === "error"} />
 
       <button
         type="submit"

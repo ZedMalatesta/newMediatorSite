@@ -1,0 +1,31 @@
+# The forms API: a Cloudflare Worker beside the static site.
+# Setting it up, step by step: worker/README.md.
+name = "mediatorok-forms"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Resend failed notifications every 15 minutes; also deletes expired requests.
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+# Sites whose forms may post here, comma-separated. Add the domain at launch.
+ALLOWED_ORIGINS = "https://zedmalatesta.github.io"
+# Stored with every consent. Change it whenever /politicaobrabotkidannyh does.
+POLICY_VERSION = "2026-10-12"
+# Days a request is kept. Empty keeps everything: the period is the owner's
+# decision (backend specification, D2) and must be set before launch.
+RETENTION_DAYS = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mediatorok-forms"
+database_id = "REPLACE_WITH_THE_ID_FROM_wrangler_d1_create"
+
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
